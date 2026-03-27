@@ -1,0 +1,42 @@
+Para poder probar el sistema se necesita ejcutar o mandar una PETICION POST, con la siguiente url:
+
+http://localhost:8080/transportes
+y su body:
+{
+  "origen": "CDMX",
+  "destino": "Puebla"
+}
+
+asi le generar un  id el cual podram utilizar para consultar que existe 
+
+Se consultara con un metodo get solo se agregara la url y agreamos el id
+se tendria que ver asi http://localhost:8080/transportes/45593db1-5721-407f-bc00-00a9fe130975
+
+para poder cambiar el estatus sera con una peticion put:
+http://localhost:8080/transportes/45593db1-5721-407f-bc00-00a9fe130975/estado?estado=EN_CAMINO
+se agreda despues del id el estatus que se quiere cambiar .
+
+
+Para poder genrar eel chofer es necesario mandarle una peticion POST la cual se encargara de crear al chofer apartir de un nombre apellido materno
+y apellido paterno
+
+este es su url y su body
+http://localhost:8080/choferes
+
+{
+  "nombre": "Juan ",
+  "primerApellido": "Lopez",
+  "segundoApellido": "Hernandez",
+  "numeroLicencia": "ABC123"
+}
+
+para visualizarlos con un metodo GET, los choferes activos
+
+http://localhost:8080/choferes/activos
+
+para asignar el chofer al transporte es atravez de un metodo PUT:
+
+http://localhost:8080/transportes/{ordenId}/asignar/{choferId}
+
+un ejemplo de como se puede ver
+http://localhost:8080/transportes/894dde3a-7a70-4550-ab08-e38d7be8f551/asignar/1234-xxxx

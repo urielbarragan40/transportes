@@ -1,0 +1,255 @@
+openapi: 3.0.1
+info:
+  title: API Transportes
+  description: API REST para gestión de órdenes de transportes
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080
+
+paths:
+
+  /transportes:
+    post:
+      summary: Crear una nueva orden
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrearOrdenDTO'
+      responses:
+        '200':
+          description: Orden creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Orden'
+
+    get:
+      summary: Listar todas las órdenes
+      responses:
+        '200':
+          description: Lista de órdenes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Orden'
+
+  /transportes/{id}:
+    get:
+      summary: Obtener orden por ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Orden encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Orden'
+        '404':
+          description: Orden no encontrada
+
+  /transportes/{id}/estado:
+    put:
+      summary: Cambiar estado de la orden
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: estado
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [CREADA, EN_CAMINO, ENTREGADA, CANCELADA]
+      responses:
+        '200':
+          description: Estado actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Orden'
+        '400':
+          description: Estado inválido
+
+  /transportes/{ordenId}/asignar/{choferId}:
+    put:
+      summary: Asignar chofer a orden
+      parameters:
+        - name: ordenId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: choferId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: chofer asignado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Orden'
+        '400':
+          description: Error de validación
+
+  /transportes/{id}/archivos:
+    post:
+      summary: Subir archivos (PDF e imagen)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                pdf:
+                  type: string
+                  format: binary
+                imagen:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Archivos subidos correctamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Orden'
+
+  /choferes:
+    post:
+      summary: Crear chofer
+      requestBody:
+        required: true
+        description: 
+          Metodo encargado de la creacion del chofer
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrearChoferDTO'
+      responses:
+        '200':
+          description: chofer creado correctamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Choferes'
+
+  /choferes/activos:
+    get:
+      summary: Listar choferes activos
+      responses:
+        '200':
+          description: Lista de choferes activos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Choferes'
+
+components:
+  schemas:
+
+    Orden:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        origen:
+          type: string
+          example: CDMX
+        destino:
+          type: string
+          example: Puebla
+        estado:
+          type: string
+          enum: [CREADA, EN_CAMINO, ENTREGADA, CANCELADA]
+        fechaCreacion:
+          type: string
+          format: date-time
+        fechaActualizacion:
+          type: string
+          format: date-time
+
+    Choferes:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+          example: jose
+        primerApellido:
+          format: string
+          example: lopez
+        segundoApellido:
+          format: string
+          example: hernadez
+        numeroLicencia:
+          type: string
+          example: AB2321
+
+        activo:
+          type: boolean
+
+    CrearOrdenDTO:
+      type: object
+      required:
+        - origen
+        - destino
+      properties:
+        origen:
+          type: string
+          example: CDMX
+        destino:
+          type: string
+          example: Puebla
+
+    CrearChoferDTO:
+      type: object
+      required:
+        - nombre
+        - primerApellido
+        - segunApellido
+        - numeroLicencia
+      properties:
+        nombre:
+          type: string
+          example: Juan Perez
+        primerApellido:
+          type: string
+          example: hernadez
+        segundoApellido:
+          type: string
+          example: lopez
+        numeroLicencia:
+          type: string
+          example: ABC123
